@@ -689,7 +689,7 @@ with tab1:
             st.plotly_chart(_fig_top, use_container_width=True)
 
         with c_bot:
-            st.subheader("⚠️ Bottom 10 Sites")
+            st.subheader("⚠️ Top 10 Non-Compliant Sites")
             _bot10 = (site_summ.nsmallest(10, "Compliance_%")
                       .sort_values("Compliance_%", ascending=False).copy())
             _bot10["label"] = [f"{x:.1f}%" for x in _bot10["Compliance_%"]]
@@ -1325,7 +1325,7 @@ with tab3:
                 st.plotly_chart(_fig_t10, use_container_width=True)
 
             with _st10nc:
-                st.subheader("⚠️ Bottom 10 Sites (Packaging)")
+                st.subheader("⚠️ Top 10 Non-Compliant Sites (Packaging)")
                 _bot10_pkg = _ps.nsmallest(10, "Compliance_%").sort_values("Compliance_%", ascending=False)
                 _fig_b10 = px.bar(
                     _bot10_pkg, x="Compliance_%", y="_store", orientation="h",
