@@ -348,6 +348,16 @@ if not _site_mapping.empty and "Site Key" in _site_mapping.columns:
             .replace("", pd.NA).dropna()
             .to_dict()
         )
+# Compute last order date from Bidfood Stock History as fallback for missing/Not Found entries
+_lod_from_bf: dict = {}
+_bf_hist_raw = _all_data.get("Bidfood Stock", pd.DataFrame())
+if not _bf_hist_raw.empty and "Site_Key" in _bf_hist_raw.columns and "Week_Commencing" in _bf_hist_raw.columns:
+    _lod_from_bf = (
+        _bf_hist_raw[_bf_hist_raw["Week_Commencing"].str.strip().str.len() > 0]
+        .groupby("Site_Key")["Week_Commencing"]
+        .max()
+        .to_dict()
+    )
 if _required_sites:
     _before = len(compliance)
     if "Site_Key" in compliance.columns:
@@ -805,11 +815,16 @@ with tab1:
             _disp["Compliant SKUs"] = _disp["Surplus"] + _disp["Exact"]
         elif "Surplus" in _disp.columns:
             _disp["Compliant SKUs"] = _disp["Surplus"]
-        # Join Last Order Date from mapping sheet
-        if _site_key_to_last_order and "Site_Key" in _disp.columns:
-            _disp["Last Order Date (W/C)"] = (
-                _disp["Site_Key"].astype(str).map(_site_key_to_last_order).fillna("—")
-            )
+        # Join Last Order Date: prefer site mapping, fall back to Bidfood history
+        if "Site_Key" in _disp.columns:
+            _BAD = {"", "not found", "none", "n/a", "na"}
+            def _resolve_lod(sk):
+                sk = str(sk)
+                v = _site_key_to_last_order.get(sk, "")
+                if str(v).strip().lower() in _BAD or v is None:
+                    return _lod_from_bf.get(sk, "—")
+                return v
+            _disp["Last Order Date (W/C)"] = _disp["Site_Key"].astype(str).map(_resolve_lod)
         # Select and rename columns for display
         _col_map = {
             "Rank":                  "Rank",

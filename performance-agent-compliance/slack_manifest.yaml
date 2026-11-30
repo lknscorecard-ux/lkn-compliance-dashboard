@@ -1,0 +1,33 @@
+display_information:
+  name: Performance Agent
+  description: Ask performance questions, get answers and charts from BigQuery.
+  background_color: "#1e3a8a"
+features:
+  app_home:
+    messages_tab_enabled: true
+    messages_tab_read_only_enabled: false
+  bot_user:
+    display_name: Performance Agent
+    always_online: false
+oauth_config:
+  scopes:
+    bot:
+      - app_mentions:read
+      - chat:write
+      - files:write
+      - channels:history
+      - groups:history
+      - im:history
+      - im:read
+      - im:write
+settings:
+  event_subscriptions:
+    request_url: https://REPLACE_WITH_CLOUD_RUN_URL/slack/events
+    bot_events:
+      - app_mention
+      - message.channels
+      - message.groups
+      - message.im
+  interactivity:
+    is_enabled: false
+  socket_mode_enabled: false
